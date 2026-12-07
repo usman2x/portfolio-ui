@@ -19,6 +19,9 @@ normalizes content: `docs/CMS_INTEGRATION.md`.
 | **Archive Settings** | `writingsTitle`, `writingsDescription`, `writingsSeoDescription`, `filterTitle`, `filterDescription`, `postsPerPage`, `readArticleLabel`, `projectsTitle`, `projectsDescription`, `projectsSeoDescription`. |
 | **Project Template** | `backLabel`, `stackLabel`, `linkLabel`, `defaultLinkLabel`, `linkDescription`, `storyTitle`, `previousLabel`, `nextLabel`. |
 | **System Pages** | `notFoundTitle`, `notFoundMessage`, `thankYouTitle`, `thankYouMessage`, `homeButtonLabel`. |
+| **Handbook Page** | SEO, `eyebrow`, `title`, `lead`, `cover`/`coverAlt`, `audienceTitle`, `audience`, `contentsTitle`, `contents`, `authorLine`, `form` labels and `consentText` (empty `newsletterLabel` hides the newsletter tick box), `success` copy, `linkNotices` (`expired`, `invalid`, `unavailable`). Missing global: `/handbook/` renders empty and `noindex`. |
+| **Newsletter** | `enabled` (off hides every signup), `title`, `description`, `emailLabel`, `buttonLabel`, `submittingLabel`, `successMessage`, `errorMessage`, `popup` (`enabled`, `scrollDepth`, `dismissDays`, `title`, `description`), `statusPage` (confirmed, unsubscribed and invalid titles and messages). |
+| **Privacy Page** | `seoTitle`, `seoDescription`, `title`, `intro`, `lastUpdated`, `sections` (`heading`, `body`). |
 
 Stored but not rendered: Site Settings `shortLabel`; Home Page `postHeroLine`,
 `testimonialsEyebrow`, `testimonialsDescription`; About Page `video.eyebrow`; Archive Settings
@@ -35,6 +38,7 @@ Stored but not rendered: Site Settings `shortLabel`; Home Page `postHeroLine`,
 | **Tags** | Article and project tags; `slug` drives `/blog/?tag=`. |
 | **Media** | Images and files; public only when `isPublic`. |
 | **Contact Requests** (slug `quote-requests`) | Private form submissions, admin-only. |
+| **Handbook Requests**, **Newsletter Subscribers**, **Private Downloads** | Private lead records and the handbook PDF, admin-only; never read by the UI. The handbook PDF is chosen in the admin-only **Handbook Settings** global. |
 
 ## Editorial workflow
 

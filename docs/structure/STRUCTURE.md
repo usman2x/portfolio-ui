@@ -19,6 +19,9 @@ start working together, while keeping the writing easy to find.
 | `/testimonials/` | `src/pages/testimonials.js` | `pages/TESTIMONIALS_PAGE.md` |
 | `/contact/` | `src/pages/contact.js` | `pages/CONTACT_PAGE.md` |
 | `/quote/` | `src/pages/quote.js` | legacy redirect to `/contact/` |
+| `/handbook/` | `src/pages/handbook.js` | `pages/HANDBOOK_PAGE.md` |
+| `/newsletter/` | `src/pages/newsletter.js` | `pages/HANDBOOK_PAGE.md` ("Newsletter"); noindex |
+| `/privacy/` | `src/pages/privacy.js` | `pages/HANDBOOK_PAGE.md` ("Privacy") |
 | `/thank-you/` | `src/pages/thank-you.js` | system page |
 | 404 | `src/pages/404.js` | system page |
 
@@ -28,8 +31,8 @@ Detail routes exist only for published native articles and published case studie
 ## Shared layout (`src/components/Layout.js`)
 
 Every page renders: skip link → `Header` → `<main id="main-content">` (page content, then
-`BookCallSection` unless `showBookCall={false}`) → `Footer`. Contact, Thank-you and 404 pass
-`showBookCall={false}`.
+`BookCallSection` unless `showBookCall={false}`) → `Footer`. Contact, Handbook, Newsletter, Privacy,
+Thank-you and 404 pass `showBookCall={false}`.
 
 ### Header
 
@@ -58,7 +61,8 @@ Each page with a next step ends with the same closing band (P7), directly above 
 Its own inverse surface (`--surface-inverse`) directly below the closing band, 64px top padding,
 no internal line, never a call to action: name, `footerDescription`, labelled pill links (Site Settings social links, Email, CV
 from the resume link; 44px), a two-column navigation without a heading (Site Settings navigation
-without the primary item or external links), and the copyright line.
+without the primary item or external links), and the copyright line with a "Privacy" link to
+`/privacy/` at the right.
 
 ### System pages
 

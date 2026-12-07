@@ -7,17 +7,20 @@ import ShareActions from "../../components/ShareActions"
 import ContentNavigation from "../../components/ContentNavigation"
 import ReadingProgress from "../../components/ReadingProgress"
 import AuthorCard from "../../components/AuthorCard"
+import NewsletterSignup from "../../components/NewsletterSignup"
+import NewsletterPopup from "../../components/NewsletterPopup"
 import { tagArchiveHref } from "../../lib/writings"
 import { getAllArticles } from "../../lib/content"
 import { siteMetadata } from "../../lib/site"
 import { resolveSiteAssetUrl } from "../../utils/url"
-import { fetchSiteSettings } from "../../lib/cms"
+import { fetchNewsletterSettings, fetchSiteSettings } from "../../lib/cms"
 import { personReference } from "../../lib/structuredData"
 import { formatDate } from "../../utils/date"
 
-const BlogPostPage = ({ post, siteSettings, previousPost, nextPost }) => {
+const BlogPostPage = ({ post, siteSettings, newsletter, previousPost, nextPost }) => {
   const articleRef = useRef(null)
   const contentRef = useRef(null)
+  const newsletterRef = useRef(null)
   const title = post.title
   const slug = post.slug
   const date = post.date
@@ -116,6 +119,11 @@ const BlogPostPage = ({ post, siteSettings, previousPost, nextPost }) => {
             </div>
           ) : null}
           <AuthorCard siteSettings={siteSettings} />
+          {newsletter ? (
+            <section ref={newsletterRef} className="article-newsletter" aria-label={newsletter.title}>
+              <NewsletterSignup newsletter={newsletter} source="article" />
+            </section>
+          ) : null}
           <ContentNavigation
             title="Keep reading"
             previous={previousPost}
@@ -127,6 +135,7 @@ const BlogPostPage = ({ post, siteSettings, previousPost, nextPost }) => {
           />
         </article>
       </section>
+      <NewsletterPopup newsletter={newsletter} contentRef={contentRef} inlineRef={newsletterRef} />
     </Layout>
   )
 }
@@ -143,9 +152,10 @@ export const getStaticPaths = async () => {
 }
 
 export const getStaticProps = async ({ params }) => {
-  const [posts, siteSettings] = await Promise.all([
+  const [posts, siteSettings, newsletter] = await Promise.all([
     getAllArticles(),
     fetchSiteSettings(),
+    fetchNewsletterSettings(),
   ])
   const nativePosts = posts.filter(item => item.publicationType !== "external")
   const post = nativePosts.find(item => item.slug === params.slug) || null
@@ -161,6 +171,7 @@ export const getStaticProps = async ({ params }) => {
     props: {
       post,
       siteSettings,
+      newsletter,
       previousPost:
         index > 0
           ? {

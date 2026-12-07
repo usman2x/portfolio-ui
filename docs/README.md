@@ -36,6 +36,7 @@ a systemd service behind it.
 | `pages/ARTICLES_PAGE.md` | `/blog/` and articles |
 | `pages/TESTIMONIALS_PAGE.md` | `/testimonials/` |
 | `pages/CONTACT_PAGE.md` | `/contact/` wizard |
+| `pages/HANDBOOK_PAGE.md` | `/handbook/`, `/newsletter/`, `/privacy/`, newsletter signup and popup |
 | `design/*.reference.html` | Static visual references for the homepage and About page (open in a browser) |
 | `TODO.md` | Deferred cleanup of obsolete code and fields in both repositories |
 

@@ -8,11 +8,12 @@ import SelectedProjects from "../components/SelectedProjects"
 import LatestWritings from "../components/LatestWritings"
 import Testimonials from "../components/Testimonials"
 import HomeServices from "../components/HomeServices"
+import NewsletterSignup from "../components/NewsletterSignup"
 import { getAllArticles, getAllProjects } from "../lib/content"
 import { graph, personSchema, professionalServiceSchema, websiteSchema } from "../lib/structuredData"
-import { fetchArchiveSettings, fetchHomePage, fetchPayloadServices, fetchPayloadTestimonials, fetchSiteSettings } from "../lib/cms"
+import { fetchArchiveSettings, fetchHomePage, fetchNewsletterSettings, fetchPayloadServices, fetchPayloadTestimonials, fetchSiteSettings } from "../lib/cms"
 
-const IndexPage = ({ posts, featuredProjects, services, testimonials, siteSettings, homeContent, archiveSettings }) => {
+const IndexPage = ({ posts, featuredProjects, services, testimonials, siteSettings, homeContent, archiveSettings, newsletter }) => {
   return (
     <Layout siteSettings={siteSettings}>
       <SEO
@@ -37,13 +38,18 @@ const IndexPage = ({ posts, featuredProjects, services, testimonials, siteSettin
         <HomeServices services={services} homeContent={homeContent} />
         <Testimonials testimonials={testimonials} content={homeContent} archiveHref="/testimonials/" variant="home" />
         <LatestWritings posts={posts} homeContent={homeContent} />
+        {newsletter ? (
+          <section className="container landing-section home-newsletter" aria-label={newsletter.title}>
+            <NewsletterSignup newsletter={newsletter} source="home" />
+          </section>
+        ) : null}
       </div>
     </Layout>
   )
 }
 
 export const getStaticProps = async () => {
-  const [allPosts, projects, allTestimonials, services, siteSettings, homeContent, archiveSettings] = await Promise.all([
+  const [allPosts, projects, allTestimonials, services, siteSettings, homeContent, archiveSettings, newsletter] = await Promise.all([
     getAllArticles(),
     getAllProjects(),
     fetchPayloadTestimonials(),
@@ -51,6 +57,7 @@ export const getStaticProps = async () => {
     fetchSiteSettings(),
     fetchHomePage(),
     fetchArchiveSettings(),
+    fetchNewsletterSettings(),
   ])
   const posts = allPosts.slice(0, homeContent.writingsLimit || 2)
   const featuredProjects = homeContent.featuredProjectIds
@@ -68,6 +75,7 @@ export const getStaticProps = async () => {
       siteSettings,
       homeContent,
       archiveSettings,
+      newsletter,
     },
   }
 }

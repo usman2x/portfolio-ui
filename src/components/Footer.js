@@ -45,6 +45,9 @@ const Footer = ({ siteSettings }) => {
           <p>
             © {new Date().getFullYear()} {siteSettings.name}. All rights reserved.
           </p>
+          <Link href="/privacy/" className="footer-legal-link">
+            Privacy
+          </Link>
         </div>
       </div>
     </footer>

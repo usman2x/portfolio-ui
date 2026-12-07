@@ -274,6 +274,22 @@ sudo ss -ltnp | grep -E ':(80|443|3001|9010)'   # 3001 and 9010 on 127.0.0.1 onl
    block (see [Caddy](#caddy)); `curl -sI https://www.themuhammadusman.com/experience/` returns
    `301` to `/about/#experience` (Caddy's `permanent`), and rem-labs was checked after the reload.
 
+7. Handbook and newsletter release (`feature/handbook-leads`):
+   - In Resend, add `themuhammadusman.com` and publish its SPF, DKIM and DMARC records in
+     Cloudflare DNS; turn on Cloudflare Email Routing so `hello@themuhammadusman.com` forwards to
+     the owner's inbox.
+   - Add to the CMS `.env` on the VM: `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`,
+     `LEADS_NOTIFY_EMAIL`. Without the key, production stores requests but sends no email
+     (`emailSent = false`).
+   - After deploying (the deploy runs both new migrations), upload the handbook PDF in Payload
+     Admin → **Private Downloads** and select it in **Handbook Settings**. The Handbook Page,
+     Newsletter and Privacy globals already return their launch copy; save them only to change it.
+   - Add the "Post-quantum readiness" service (copy in `../portfolio-cms/scripts/seed-data.mjs`)
+     in Payload Admin; do not seed production.
+   - Replace the Hotmail address in **Site Settings → Email** with the domain address.
+   - Check: request the handbook on the live site, confirm both emails arrive, open the download
+     link, subscribe to the newsletter and confirm it.
+
 The CMS uses its own hostname rather than a path such as `/admin` on the UI hostname: Payload Admin is a dynamic Next.js application and shares `/_next/*` with this UI, so path consolidation would need additional routing work.
 
 ## Backups and rollback
