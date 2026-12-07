@@ -495,6 +495,81 @@ export const fetchQuotePage = async () => {
   }
 }
 
+// Globals added with the handbook release. A CMS that predates them answers 404; the UI then
+// hides the newsletter and builds the handbook and privacy pages without content.
+const fetchOptionalGlobal = async slug => {
+  const payloadApiUrl = getPayloadApiUrl()
+  if (!payloadApiUrl)
+    throw new Error("PAYLOAD_API_URL is required to load website content.")
+  const endpoint = new URL(`/api/globals/${slug}`, payloadApiUrl)
+  endpoint.searchParams.set("depth", "2")
+  const response = await fetchCms(endpoint.toString())
+  if (response.status === 404) return null
+  if (!response.ok)
+    throw new Error(
+      `CMS global ${slug} failed with ${response.status} ${response.statusText}`
+    )
+  return response.json()
+}
+
+export const fetchHandbookPage = async () => {
+  const data = await fetchOptionalGlobal("handbook-page")
+  if (!data?.title) return null
+  return {
+    ...data,
+    audience: textRows(data.audience),
+    contents: textRows(data.contents),
+    coverUrl: pickMediaUrl(data.cover, getPublicCmsUrl(), "card"),
+    coverWidth: pickMediaSize(data.cover, "card").width,
+    coverHeight: pickMediaSize(data.cover, "card").height,
+    form: data.form || {},
+    success: data.success || {},
+    linkNotices: data.linkNotices || {},
+  }
+}
+
+export const fetchNewsletterSettings = async () => {
+  const data = await fetchOptionalGlobal("newsletter-settings")
+  if (!data?.enabled || !data.title) return null
+  return {
+    title: data.title,
+    description: data.description || "",
+    emailLabel: data.emailLabel || "Email address",
+    buttonLabel: data.buttonLabel || "Subscribe",
+    submittingLabel: data.submittingLabel || "Subscribing…",
+    successMessage: data.successMessage || "",
+    errorMessage: data.errorMessage || "",
+    popup: data.popup?.enabled && data.popup.title
+      ? {
+          title: data.popup.title,
+          description: data.popup.description || "",
+          scrollDepth: data.popup.scrollDepth || 50,
+          dismissDays: data.popup.dismissDays || 30,
+        }
+      : null,
+    statusPage: data.statusPage || {},
+  }
+}
+
+export const fetchPrivacyPage = async () => {
+  const data = await fetchOptionalGlobal("privacy-page")
+  if (!data?.title) return null
+  return {
+    seoTitle: data.seoTitle || data.title,
+    seoDescription: data.seoDescription || "",
+    title: data.title,
+    intro: data.intro || "",
+    lastUpdated: data.lastUpdated || null,
+    sections: (data.sections || [])
+      .filter(section => section?.heading && section?.body)
+      .map(section => ({
+        id: section.id || section.heading,
+        heading: section.heading,
+        paragraphs: section.body.split(/\n\s*\n/).map(text => text.trim()).filter(Boolean),
+      })),
+  }
+}
+
 export const fetchArchiveSettings = () => fetchPayloadGlobal("archive-settings")
 export const fetchProjectTemplate = () => fetchPayloadGlobal("project-template")
 export const fetchSystemPages = () => fetchPayloadGlobal("system-pages")

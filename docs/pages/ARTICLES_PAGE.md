@@ -46,8 +46,16 @@ opens:
 6. Tags (plain words, linking to the tag filter)
 7. "Written by" author card from **Site Settings**: portrait, name, `professionalTitle`, social
    links and email as labelled icon links (external links open in a new tab)
-8. "Keep reading": previous and next article cards
-9. Closing band
+8. Newsletter signup (source `article`), the same block as on Home; hidden when the Newsletter
+   global is off
+9. "Keep reading": previous and next article cards
+10. Closing band
+
+Newsletter popup (`NewsletterPopup`): a non-modal hairline card fixed to the bottom-right corner
+once `popup.scrollDepth`% of the body has passed the bottom of the viewport. It never takes focus;
+the close button or Escape hides it for `popup.dismissDays` (stored in `localStorage`). It never
+appears once the end-of-article signup is on screen, or on a browser that has subscribed or opened
+the "confirmed" page. Signups are recorded with source `popup`.
 
 Rhythm: 40px from the header to the body, a full `--section-gap` above "Keep reading", 48px from
 its heading to the cards.
@@ -67,5 +75,6 @@ its heading to the cards.
   `filterTitle`, `filterDescription`, `postsPerPage`. `readArticleLabel` and the posts'
   `externalCtaLabel` are no longer rendered (see `docs/TODO.md`)
 - **Site Settings**: author card data
+- **Newsletter**: signup copy and `popup` settings
 - **Home Page**: `writingsTitle`, `writingsDescription`, `writingsArchiveLabel`, `writingsLimit`
   for the homepage Articles section

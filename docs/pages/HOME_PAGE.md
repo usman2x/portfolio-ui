@@ -68,7 +68,7 @@ Sections are `--section-gap` (80–128px) apart. Styles live in the "Phase F" bl
   intent. `contactIntent` must match a Contact page help-type value.
 - White (`--bg-card`) cards on the tinted band; copy on the band uses main text, never muted.
 - Two services sit beside the heading; with three or more, the heading spans the row and the
-  cards form one row below it (stacking on phones).
+  cards form one row below it (stacking on phones). Exactly four form a 2 × 2 grid.
 
 ## 6. Testimonial
 
@@ -89,10 +89,17 @@ Sections are `--section-gap` (80–128px) apart. Styles live in the "Phase F" bl
   title and summary, arrow on the right (`↗` for external articles). Row hover uses
   `--bg-brand-soft` and nudges the arrow 4px (not under reduced motion). No tags.
 
-## 8. Closing band and footer
+## 8. Newsletter
+
+- The shared `NewsletterSignup` block (**Newsletter** global) in a hairline card, 680px wide:
+  title, description, one email field and an outlined **Subscribe** button (the closing band keeps
+  the page's one primary button), and a "Privacy" link. Signups are recorded with source `home`.
+- Hidden when the Newsletter global is switched off or missing.
+
+## 9. Closing band and footer
 
 Site-wide; see "Closing band" and "Footer" in `docs/structure/STRUCTURE.md`. The band's top margin
-is the only space below the Articles section.
+is the only space below the Newsletter section.
 
 ## Content
 
