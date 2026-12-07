@@ -179,6 +179,9 @@ Home and About keep their own eyebrows (hero specialties, "About"), as in the re
   without colour. Forward calls to action only ("All articles", "Download full CV"), at most one
   per section (P4).
 - Navigation links reveal a primary underline on hover and focus; the active page keeps it.
+- Inline links in article and privacy text (`.article-prose a`): main text with a persistent 1px
+  `--brand-primary` underline, 2px and `--brand-text` on hover and focus, so they are visible
+  without relying on colour.
 - Back links on detail pages ("Back to all projects", "Back to all articles") use the CTA link
   style.
 
