@@ -39,7 +39,8 @@ a systemd service behind it.
 | `pages/HANDBOOK_PAGE.md` | `/handbook/`, `/newsletter/`, `/privacy/`, newsletter signup and popup |
 | `design/*.reference.html` | Static visual references for the homepage and About page (open in a browser) |
 | `TODO.md` | Deferred cleanup of obsolete code and fields in both repositories |
-| `AUDIT_TASKS.md` | Planned design and content review, as four tasks ready to add to ClickUp |
+| `AUDIT_TASKS.md` | Planned design and content review, as four tasks (added to ClickUp, December sprint) |
+| `research/` | Competitor selection and the site audit (findings, performance baseline); see `research/README.md` |
 
 The CMS repository documents its own schema (`docs/CONTENT_MODEL.md`), local setup and deployment.
 

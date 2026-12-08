@@ -1,6 +1,7 @@
 # Audit tasks: design and content review of themuhammadusman.com
 
-Four tasks to add to ClickUp (SecondBrain space, current sprint list; see the workspace `CLAUDE.md`).
+Four tasks, added to ClickUp on 8 December 2026 (SecondBrain space, December sprint list). Results
+go in [research/](research/README.md).
 They follow the review done for Safarekhudi in November 2026, which is the worked example for each
 phase:
 
@@ -23,8 +24,10 @@ homepage, a profile and work history, case studies, articles, testimonials and a
 contact wizard. Close competitors are other senior independent engineers and very small studios that
 win the same clients, through their own sites and on Upwork.
 
-- [ ] Agree 4 close competitors with the owner (independent senior engineers or two- to three-person
-      studios with a similar offer; not large agencies), plus 1 best-practice reference if useful
+- [x] Agree 4 close competitors with the owner (independent senior engineers or two- to three-person
+      studios with a similar offer; not large agencies), plus 1 best-practice reference if useful.
+      Chosen 8 December 2026: Mahmoud Zalt, AZdev, tfpdev, Kompella; see
+      [research/competitor-selection-2026-12.md](research/competitor-selection-2026-12.md)
 - [ ] Review each as a first-time prospective client, desktop and phone, with screenshots:
       first-screen promise and who it's for; how a prospect starts (contact form, call booking,
       Upwork); tone; trust signals (case studies, named clients, testimonials, Upwork stats,
