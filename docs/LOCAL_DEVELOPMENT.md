@@ -34,6 +34,8 @@ Open `.env` and replace at least these development values:
 - `PAYLOAD_SECRET`: a long, private random string
 - `SEED_ADMIN_EMAIL`: the local administrator email
 - `SEED_ADMIN_PASSWORD`: a strong local-only password
+- `SEED_ADMIN_TOTP_SECRET`: a base32 authenticator secret (the seed prints a fresh one when it is
+  missing); add the same secret to an authenticator app to sign in to `/admin` as that account
 
 The supplied URL assumes PostgreSQL is listening on `localhost:5432`, the `postgres` role uses the password `postgres`, and the default `postgres` database exists. Adjust it to match the local installation. Never commit `.env`.
 
@@ -60,7 +62,7 @@ In a second terminal, from `portfolio-cms`:
 npm run seed:dev
 ```
 
-`seed:dev` creates the first local administrator when none exists, then idempotently loads permanent portfolio content and development articles. Use the credentials from `.env` to sign in. The first run uploads and processes project media, so it can take a minute or more.
+`seed:dev` creates the first local administrator when none exists, then idempotently loads permanent portfolio content and development articles. Use the credentials from `.env` to sign in, plus the code from your authenticator app. The first run uploads and processes project media, so it can take a minute or more.
 
 Use `npm run seed:core` instead when test articles are not wanted. Never point a local seed command at production. The script rejects non-local targets unless a deliberate override is supplied. Development articles come from `portfolio-cms/scripts/seed-articles.local.mjs` and are local only: `seed:dev` has no remote override, and `seed:core` (the only seed for other environments) never includes articles.
 
@@ -170,6 +172,8 @@ Stop the process already using the required port. The checked-in URLs and cross-
 ### Seed authentication fails
 
 If an administrator already exists, `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` must match it. Otherwise use the initial administrator created by `seed:dev` or manage the account through `/admin`.
+
+"The authenticator check failed" means that account was enrolled with a different secret (for example from the browser). Clear it in `../portfolio-cms` with `npm run reset:totp -- <email> --confirm` and run the seed again; it enrolls the account with `SEED_ADMIN_TOTP_SECRET`.
 
 ## AI assistant entry points
 

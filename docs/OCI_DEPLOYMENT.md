@@ -290,6 +290,14 @@ sudo ss -ltnp | grep -E ':(80|443|3001|9010)'   # 3001 and 9010 on 127.0.0.1 onl
    - Check: request the handbook on the live site, confirm both emails arrive, open the download
      link, subscribe to the newsletter and confirm it.
 
+8. Authenticator and roles release (CMS migration `20261208_033650_auth_roles_totp`): straight
+   after the deploy, sign in at `https://cms.themuhammadusman.com/admin` and set up an
+   authenticator app (the CMS asks at the first sign-in). Until then the admin session can read or
+   change nothing; the public site and forms are unaffected. Invite other users from Users →
+   **Invite a user**. Lost phone: another admin uses **Reset authenticator**, or on the VM in
+   `/srv/portfolio/portfolio-cms` run `npm run reset:totp -- <email> --confirm`. Lost password:
+   `/account/set-password` (two codes a day per account).
+
 The CMS uses its own hostname rather than a path such as `/admin` on the UI hostname: Payload Admin is a dynamic Next.js application and shares `/_next/*` with this UI, so path consolidation would need additional routing work.
 
 ## Backups and rollback
@@ -418,7 +426,7 @@ Run every production release in this order.
 4. **Deploy:** `cd /srv/portfolio/portfolio-ui && npm run deploy:oci` (see [Updates](#updates)).
 
 5. **Verify** externally (see [External verification](#external-verification)), sign in to Payload
-   Admin, and confirm the release's pages and a content-triggered rebuild.
+   Admin (password plus authenticator code), and confirm the release's pages and a content-triggered rebuild.
 
 6. **Enter release content** in Payload Admin when the release needs it. Do not seed production.
 
