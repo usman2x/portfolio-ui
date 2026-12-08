@@ -9,7 +9,7 @@ Competitors are chosen in [competitor-selection-2026-12.md](competitor-selection
 |---|---|
 | 1. Competitor review | Done 8 December: [competitor-review-2026-12.md](competitor-review-2026-12.md) (Mahmoud Zalt, AZdev, tfpdev, Kompella) |
 | 2. Content audit | Done 8 December: findings C1-C28 below (3 High, 11 Medium, 14 Low) |
-| 3. Design audit | Performance baseline measured 8 December (below); the rest in progress |
+| 3. Design audit | Done 8 December: performance findings P1-P3 and A1, design findings D1-D23 (2 High, 7 Medium, 14 Low) |
 | 4. Roadmap | Not started |
 
 Each finding gets a severity (High, Medium, Low), an effort (S, M, L) and who must act (code, CMS
@@ -212,6 +212,150 @@ Fix: rewrite the case studies to Paisy's standard of problem, role, approach and
 - **The post-quantum article's claim about this site's own TLS** is true (X25519MLKEM768 negotiated).
 - **The CV link** opens `usman-2026.pdf` on Google Drive.
 
-## Design audit
+## Design audit (8 December 2026)
 
-Not started beyond the performance baseline above.
+The performance baseline above is part of this phase. Screenshot filenames below refer to screenshots taken during the audit; they are not kept in the repo.
+
+### Method
+
+- **Date:** 8 December 2026, against the live site (build `ssXRPEQfDrFspCIJFaAw7`) and the local CMS (`portfolio-cms` at `c225eaa`, local database).
+- **Pages:** Home, About, Projects, two case studies (Paisy, with a gallery; Banking-as-a-Service, without images), Articles, the post-quantum article, Testimonials, Contact (every step and option), Handbook, Newsletter, Privacy, a wrong URL and `/404/`.
+- **Screenshots:** headless Chrome 158 driven by puppeteer-core, full page at 390 and 1440 wide, in sunset and dark (set via `localStorage['site-theme']` and `prefers-color-scheme`), plus viewport shots of the wizard steps and errors, the newsletter popup, the mobile menu and focus states. 98 files in `scratchpad/design-shots/`; names are `<page>-<phone|desk>-<theme>.png`. Analytics requests were blocked and every POST was aborted, so nothing was submitted or counted.
+- **Automated checks:** axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A and AA plus best practice) on every page: desktop in both themes and phone in sunset. A script measured text and boundary contrast in both themes, tap-target sizes at 390, heading outlines, landmarks, image sizes and alt text, monospace use, and the number of primary buttons and CTA links per page.
+- **Manual checks:** Tab order and focus rings through the header, the contact wizard and the handbook form; Escape and Tab in the mobile menu; empty and invalid input on every wizard step; reduced-motion handling read in `global.css` and the components.
+- **Checklists:** `STYLEGUIDE.md` (P1–P8) and the open items in `DESIGN_CONSISTENCY.md`; the design and animation skills in `portfolio-ui/.claude/skills/` (emil-design-eng, review-animations, mobile-native); Vercel web-design-guidelines, Anthropic accessibility-review and Addy Osmani accessibility (from the Safarekhudi repo).
+- **CMS:** ran the local admin (`next dev -p 3001`) and signed in with the seed account and its authenticator code. Opened the dashboard, the Articles and Projects lists, the create screens for a project, an article, a testimonial and a media item, the cover-image upload drawer, and an existing case study. I clicked Publish once on an empty project form to see validation; client-side validation stopped it. Document counts before and after: 18 posts, 7 testimonials, 34 media. Nothing was saved. The server was stopped afterwards and both repos are clean.
+- **Not repeated:** the Lighthouse baseline (P1–P3, A1) in `site-audit-2026-12.md`. Where a content-audit finding (C-number) already covers something I saw, I point to it instead of adding a D number (see "Overlaps").
+- **Not checked:** a real screen reader, real phones, the admin in dark mode or at phone size beyond one screenshot, the success screens (they need a submission), and email rendering. See "Needs a screen reader and real phones".
+
+### Findings
+
+| ID | Finding | Page(s) | Severity | Effort | Who acts | Screenshot |
+|---|---|---|---|---|---|---|
+| D1 | Project images are blurry. The gallery and cards always load the 480px `thumbnail` size, even for the 714px featured gallery tile and for 337px cards (674 device pixels on a 2x screen). The featured Paisy image is cropped and upscaled until it is unreadable. | Case studies, Home, Projects | High | S–M | code | `cs_paisy-desk-sunset.png`, `cs_paisy-phone-sunset.png` |
+| D2 | **CMS:** "New project" opens a form with Kind = Article, so it shows Publication Type and hides Project role, Project outcome and Project gallery. Saving it creates an article. Happens from the button and from the URL, and after a reload. | Admin: Projects | High | S | code | `cms-project-create-via-button.png` |
+| D3 | In dark mode, contact-wizard errors are 2.49:1 (hard-coded `#b42318` on the dark card). They need 4.5:1. | Contact | Medium | S | code | `contact-wizard-4-contact-error-phone-dark.png` |
+| D4 | On phones, wizard errors are half hidden behind the sticky Back/Continue bar. Errors aren't linked to their fields (no `aria-invalid`, `aria-describedby`, `required` or `aria-required`), focus doesn't move to the problem field, and the three Details selects share one message. | Contact | Medium | S–M | code | `contact-wizard-2-details-error-phone-sunset.png` |
+| D5 | In sunset, form field borders are 1.79:1 against the card, and WCAG 1.4.11 needs 3:1. The focus state removes the outline and shows only an orange border (2.87:1) and a 22% halo, where the style guide asks for a 3px `--brand-text` ring. | Contact, Handbook | Medium | S | code | `focus-handbook-email-desk-sunset.png` |
+| D6 | On phones, the article's newsletter popup covers about 27% of the screen (358×230) partway through. With the handbook ask and the inline signup, a 3-minute article asks for an email three times. | Article | Medium | S | owner decision, code | `article-popup-phone-sunset.png` |
+| D7 | The handbook, the main lead magnet, is linked only from one article. It isn't in the header, footer, About or the "Post-quantum readiness" service card, which goes to Contact. Nothing links to `/newsletter/` at all. | Site-wide | Medium | S | owner decision, code | `home-desk-sunset.png`, `handbook-desk-sunset.png` |
+| D8 | **CMS:** articles and projects have two publishing controls: Payload's "Save Draft" / "Publish changes" and a custom Status select that defaults to Draft. "Publish changes" with Status = Draft saves without going live. Testimonials have only "Save" and the Status field at the bottom of the form. | Admin: posts, testimonials | Medium | M | owner decision, code | `cms-project-create.png`, `cms-testimonial-create.png` |
+| D9 | **CMS:** the case-study form is hard to fill in well. The fields cards use (cover, role, outcome, gallery) come after the whole rich-text body. Cover and gallery are dropdowns of filenames, not thumbnails, so they can't be ordered by sight. Every gallery image is a separate upload drawer. The media form has no help on Alt, Usage type or Is public, and no image sizes. A project can be published without a cover, role or outcome. | Admin: Projects, Media | Medium | M | code | `cms-project-edit-existing.png`, `cms-project-cover-add-drawer.png`, `cms-media-create.png` |
+| D10 | The Articles page nests a second `<main>` inside the layout's `<main>` (axe: landmark-no-duplicate-main, landmark-main-is-top-level, landmark-unique). | Articles | Low | S | code | `blog-desk-sunset.png` |
+| D11 | Small tap targets on phone. "Read full recommendation" is 23px tall, below WCAG 2.2's 24px minimum. Many text links are 25–27px tall against the style guide's 44px: CTA links, topic pills, menu items, the About company links and project-card titles. | Testimonials, Articles, About, menu | Low | S | code | `testimonials-phone-sunset.png`, `menu-open-phone-sunset.png` |
+| D12 | On Contact at phone size, the "Book a short call" and "Send an email" links come before the form in Tab order but after it on screen. The mobile menu stays open when focus Tabs out of it. | Contact, header | Low | S | code | `contact-phone-sunset.png` |
+| D13 | Monospace labels (DESIGN_CONSISTENCY item 9, open). Each page has 1–3 mono labels: Contact "Your path", "Prefer a conversation?" and the step line; detail pages "Tech stack", "Share this article", "Written by" and the direction labels; the "Free handbook", "Testimonials" and "About" eyebrows; topic pills. The gallery hint "6 images · Select an image to view it full size." is a sentence in mono, which breaks even the current guide. | Contact, details, Handbook | Low | S | owner decision | `cs_paisy-desk-sunset.png`, `contact-desk-sunset.png` |
+| D14 | Title Case breaks P8: 5 of 6 article titles (for example "I Talked to a Dozen First-Time Founders. Most Wanted to…"), the "Copy Link" button, and the case-study bullet labels ("Non-Custodial MPC Wallets:"). | Articles, Home, case studies | Low | S | CMS content, code | `blog-desk-sunset.png`, `article-desk-sunset.png` |
+| D15 | The home services band has four orange-underlined CTAs in one section, and the testimonial section has two. The guide (P4, service card) says one CTA per section and makes the whole service card the link. | Home | Low | S | code (owner, if kept) | `home-desk-sunset.png` |
+| D16 | Newsletter emphasis is off. On Home the signup is a half-width boxed card floating between Articles and the closing band (P3). On `/newsletter/`, the page's only job, Subscribe is an outlined button, so the page has no primary. | Home, Newsletter | Low | S | code | `home-desk-sunset.png`, `newsletter-desk-sunset.png` |
+| D17 | White caption bars ("… — screenshot 2") cover the bottom of every gallery tile, about a fifth of each tile on a phone. The wording is C12; this is about placement. | Case studies | Low | S | code | `cs_paisy-phone-sunset.png` |
+| D18 | The home page's only quote is cut mid-sentence by `truncateAtWord` ("…needed to grow his…"). Pairs with C8. | Home, About | Low | S | code or CMS content | `home-desk-sunset.png` |
+| D19 | Motion leftovers. The article reading-progress bar still moves under reduced motion (the guide says static). The wizard progress bar animates `width` rather than a transform. The mobile menu panel has a box shadow, against the no-shadows rule. | Article, Contact, header | Low | S | code | `menu-open-phone-sunset.png` |
+| D20 | Small polish: "Continue→" has no space before the arrow. The viewport meta lacks `initial-scale=1` and there is no `theme-color`. The admin's authenticator screen has no logo or Verify button and keeps Payload's blue focus ring. | Contact, all, admin sign-in | Low | S | code | `contact-desk-sunset.png`, `cms-totp.png` |
+| D21 | **CMS:** automatic Title Case labels ("Published At", "Source Url", "Is Public"). The Projects list is headed "Articles & projects" and offers both "Create New" (which makes an article) and "New project". It shows a Publication Type column that never applies to projects. Testimonial "Featured" and "Sort order" have no help, though only one featured quote shows. | Admin | Low | S | code | `cms-projects-list.png`, `cms-testimonial-create.png` |
+| D22 | The handbook cover loads from the CMS API at view time (`cms…/api/media/file/handbook-cover.png`), not from the static export. In one of two captures the frame was still empty when the page settled. | Handbook | Low | S | code | `handbook-desk-sunset.png` |
+| D23 | The Articles filter offers 12 topics for 6 articles. Rows with a platform label ("LINKEDIN · …") push their titles 9px right of the others. | Articles | Low | S | CMS content, code | `blog-desk-sunset.png` |
+
+**Counts:** 2 High, 7 Medium, 14 Low.
+
+#### Overlaps with the content audit (not counted again)
+
+- **C4, wrong URLs:** confirmed visually. A wrong URL shows Chrome's own "This page can't be found" (`p404-desk-sunset.png`), while the designed page at `/404/` works in both themes (`p404-designed-desk-dark.png`, `p404-designed-phone-sunset.png`). From a design view I would rate it High: it's the only page that leaves the site's look.
+- **C12:** gallery alt text is "… screenshot N". **C13:** Paisy is last and alone in the final row of `/projects/` (`projects-desk-sunset.png`). **C7:** the four services map to two wizard intents. **C11:** "Tech stack" sits over topic tags.
+
+### Detail: High and Medium findings
+
+#### D1. Project images are blurry
+
+- `src/lib/cms.js` `normalizeGalleryMedia` sets `thumbnailUrl` to the 480px `thumbnail` size first. `ProjectGallery.js` uses it for every tile, including the featured one (714×~740 CSS px at 1440). The 480×248 Paisy image is cropped to fill a tall frame, so it's scaled about 3× and the phone screens become unreadable blur (`cs_paisy-desk-sunset.png`, top). Screenshot 6 has the same problem.
+- Cards on Home and `/projects/` use `coverThumbnailUrl` (480px) at 337 CSS px. That's fine on a 1x screen and soft on any phone or Retina display.
+- Fix: use the 1200px `card` size (it already exists in `Media.ts`) with `srcset`/`sizes` for the featured tile and the cards. Show the featured tile at the image's own aspect ratio (`object-fit: contain`, or let the frame follow the image) so it doesn't crop and zoom.
+
+#### D2. "New project" creates an article
+
+- `PostKindTabs` links to `/admin/collections/posts/create?kind=project`. `PostKindField` is meant to read `?kind=` and call `setValue` in an effect. On the local dev server the Kind select still shows "Article" after clicking the button, after opening the URL directly and after a reload (`cms-project-create-via-button.png`). So the form shows Publication Type and none of the project fields.
+- If you don't notice, the case study saves as an article. It then appears under Articles, has no role or outcome, and the projects list never shows it.
+- Fix: set the default on the server rather than in a client effect. For example, `defaultValue` on `kind` could read the request's `kind` parameter, or use separate create routes per kind. Then re-test on the production admin build. This was only seen on `next dev`.
+
+#### D3. Wizard errors unreadable in dark mode
+
+- `.quote-form-status-error` hard-codes `color: #b42318`, with no dark-theme override and no token. On the dark card (`#221F1D`) that's 2.49:1, against 6.57:1 in sunset (`contact-wizard-4-contact-error-phone-dark.png`).
+- Fix: add an `--danger` text token per theme (about `#FF8A7A` on dark gives over 6:1) and use it for the text, border and tint.
+
+#### D4. Wizard error handling on phones
+
+- On a 390px screen the error box sits right above the sticky `.wizard-actions` bar, which covers its lower half. "Complete the three engagement" is cut off in `contact-wizard-2-details-error-phone-sunset.png`, and the dark one shows the same.
+- The message is `role="alert"`, so it is announced. But no field gets `aria-invalid` or `aria-describedby`, no field has `required` or `aria-required` (the asterisk is `aria-hidden`), and focus stays on the heading or button. On Details one sentence covers three selects. On Contact only the first problem is reported ("Add your name…"), then the email error appears on the next try.
+- The handbook form does this better: native `required` on email and name, and focus moves to the first empty field.
+- Fix: validate per field, put each message under its field, set `aria-invalid` and `aria-describedby`, move focus to the first invalid field, and `scrollIntoView({block: 'center'})` so the sticky bar doesn't cover it. Add `required` to required inputs.
+- Friction otherwise looks reasonable. The commercial path is 5 steps and 6 required inputs (intent, engagement type, timeline, budget, 10+ characters of message, name, email). Budget includes "Prefer to discuss first", and Feedback can be sent anonymously in 4 steps. If you want fewer steps, Details is the one to make optional, but that's an owner call.
+
+#### D5. Form fields hard to see and weak focus in sunset
+
+- The `.contact-form-input` border is `color-mix(--brand-secondary 65%, --border-default)`, which measures 1.79:1 on the white card. The text fields on Contact and Handbook are drawn only by that line. Dark mode passes (3.65:1).
+- On focus: `outline: none`, the border turns `--brand-primary` (2.87:1 on white) and a 22% primary halo appears (`focus-handbook-email-desk-sunset.png`). Every other control on the site uses the 3px `--brand-text` ring, as the guide requires.
+- Fix: use `--border-default` darkened to at least 3:1 for field borders, and give inputs the same 3px `--brand-text` focus outline as everything else.
+
+#### D6. The newsletter popup on phones
+
+- After about 40% of the article, a 358×230 card fixes itself to the bottom of a 390×844 screen (`article-popup-phone-sunset.png`). On desktop it is small (5% of the screen) and doesn't overlap the share rail.
+- The same article already ends with "Get the handbook" (an email ask) and an inline "Get new articles by email" box. So a 3-minute article asks for an email three times.
+- Option (owner decision): turn the popup off on phones and short articles, or show it only after the inline box has scrolled past. Either way, keep it non-modal and dismissible as it is now.
+
+#### D7. The handbook and newsletter are hard to find
+
+- `href="/handbook/"` appears only on the post-quantum article. Home, About, Articles and Contact have no link (checked in the HTML). The "Post-quantum readiness" service card links to `/contact/?intent=Consultancy`. No page links to `/newsletter/`.
+- Options (owner decision): a "Free PQC handbook" line on the post-quantum service card, a footer link group ("Handbook", "Newsletter"), or the handbook in the header on desktop.
+
+#### D8. Two publishing controls in the CMS
+
+- `Posts.ts` turns on Payload versions with drafts (`versions: { drafts: true }`), which adds "Save Draft" / "Publish changes". It also has its own required `status` select (Draft/Published, default Draft) that the site reads.
+- An editor who writes a case study and clicks the orange "Publish changes" gets a saved version with Status = Draft, which isn't live. Publishing actually needs a sidebar select that most people won't look at (`cms-project-create.png`).
+- Testimonials have no drafts, only "Save", and their Status is the last field of a long form (`cms-testimonial-create.png`).
+- Options (owner decision): keep one mechanism. Either drop the custom `status` and map `_status` to what the site reads, or turn off Payload drafts and rename the button. At minimum, move Status to the top of the sidebar with help such as "Published makes it live on the next rebuild".
+
+#### D9. The case-study form
+
+- Field order in `Posts.ts`: Title, Excerpt, Content (the full rich-text case study), then Cover image, Project role, Project outcome, Project gallery. In `cms-project-edit-existing.png` the card fields start about 2,300px down the page.
+- `coverImage` and `projectGallery` are `relationship` fields, so they show filenames ("paisy-stablecoin-wallet-…" six times, truncated) rather than thumbnails, and you can't see the order you are setting. An `upload` field type shows previews. Each gallery image is uploaded through its own drawer (`cms-project-cover-add-drawer.png`).
+- The media form (`cms-media-create.png`) has no help on Alt (what to write), Usage type (what changes), Is public (it's set automatically when a post publishes, which the form doesn't say) or Uploaded by (manual). It doesn't recommend an image size, which feeds D1.
+- `assertPublishRequirements` checks the title, slug, excerpt, content and date, but not a project's cover, role or outcome. A case study can go live with the placeholder tile and no outcome line.
+- Fix: put role, outcome and cover before Content (or in a "Card" tab), switch to `upload` fields, add help text to the Media fields, and require a cover and role for `kind = project` on publish.
+- Articles and testimonials are easier. An article needs title, excerpt and content, and the external-article branch is well explained. A testimonial is one screen with clear required fields and a good help line on Quote.
+
+### Looks good
+
+- **Accessibility basics hold.** axe found no serious or critical issues on any page in either theme. The only repeated item is A1 (redundant logo alt), plus D10 and two "needs review" notes on the share rail and the testimonials `aria-labelledby`. Every page has a skip link, header, nav with labels, main and footer landmarks, and one `h1`. Heading outlines are in order. Nothing scrolls sideways at 390.
+- **Focus.** Every link and button has the 3px ring: `--brand-text` on the page, primary on the inverse footer and closing band. Tab order through the header and wizard is logical on desktop. Escape closes the mobile menu and returns focus to the toggle. The wizard moves focus to each new step's heading.
+- **Contrast.** Muted text is 4.82:1 on the page and 5.33:1 on cards in sunset, and 9.9–11:1 in dark. The primary button label is 4.66:1 in sunset and 8.27:1 in dark. Footer and closing-band text is 9.8–14.8:1. D3 and D5 are the only failures I found.
+- **Dark theme parity.** Every page reads correctly in dark mode, with no washed-out or missing elements (`*-dark.png`). The theme follows the system on the first visit and is remembered.
+- **Reduced motion.** A global rule removes movement and keeps short colour and opacity transitions. Hover lifts only happen on fine pointers. The wizard panel animation, button press scale and About rail all switch off. Animations use transform and opacity under 300ms. There is no `transition: all`.
+- **Hierarchy and the style guide.** Each page has one orange primary per view. The closing band is consistent and sits directly on the footer. Page intros follow P2, section rhythm matches P1, and project and article lists are the same everywhere (P5). Home and About look polished and calm in both themes.
+- **Trust cues** are near the top of Home: proof numbers, "Trusted by teams at" and the portrait. The case studies show role and outcome on cards.
+- **The contact wizard** asks only what each intent needs, has a clear progress trail and a mobile progress bar, keeps an always-visible way out (book a call or email), shows a review step before sending, and offers an anonymous option for feedback.
+- **The handbook form** has native `required` on email and name, focus moves to the first empty field, and the privacy note sits next to the button.
+- **The CMS admin theme** matches the site (Newsreader headings, warm page, orange primary). The Articles/Projects split in the nav and list tabs is clear, and empty-publish validation lists each missing field with a summary toast.
+- **Decided earlier and not raised again:** the Testimonials card grid and its source links (item 6), the detail-page header, share buttons and author card (item 5), the Contact progress card (item 7), and the placeholder covers for Banking-as-a-Service and Error Reprocessing.
+
+### Needs a screen reader and real phones
+
+- **VoiceOver (iOS and macOS) and NVDA or TalkBack:**
+  - Is each wizard step change announced (focus goes to the step `h2`), and are the error alerts read?
+  - Are the intent radio cards read as a group with their descriptions?
+  - The review step's `dl`.
+  - The handbook form's native validation bubbles.
+  - The newsletter popup: it's an `aside` that takes no focus, so check whether screen-reader users ever find it, and that Escape works.
+  - The gallery lightbox: focus moving in and out, and Escape.
+  - The theme toggle's name and state, and the menu button's expanded state.
+  - The About video poster and transcript `details`.
+- **Real phones (one recent iPhone, one older mid-range Android):**
+  - With the keyboard open in the wizard, does the sticky action bar cover the field being typed in? (D4)
+  - Selects on iOS.
+  - Tap feel and the gray tap highlight on cards and pills.
+  - The popup's size against the browser's bottom bar (D6).
+  - Gallery sharpness on real high-DPI screens (D1).
+  - The dark theme in sunlight.
+  - Landscape.
+  - The `100vh` and safe-area edges on full-bleed bands.
+  - Font loading on a slow connection (P1).
+- **CMS on a real laptop with real media:** upload a 6-image gallery, reorder it, publish a project end to end (after the D2 fix), and check the rebuild hook.
