@@ -7,9 +7,9 @@ Competitors are chosen in [competitor-selection-2026-12.md](competitor-selection
 
 | Phase | Status |
 |---|---|
-| 1. Competitor review | Competitors chosen 8 December (Mahmoud Zalt, AZdev, tfpdev, Kompella); full review not started |
-| 2. Content audit | Not started (waits on phase 1) |
-| 3. Design audit | Performance baseline measured 8 December (below); the rest waits on phase 1 |
+| 1. Competitor review | Done 8 December: [competitor-review-2026-12.md](competitor-review-2026-12.md) (Mahmoud Zalt, AZdev, tfpdev, Kompella) |
+| 2. Content audit | In progress |
+| 3. Design audit | Performance baseline measured 8 December (below); the rest in progress |
 | 4. Roadmap | Not started |
 
 Each finding gets a severity (High, Medium, Low), an effort (S, M, L) and who must act (code, CMS

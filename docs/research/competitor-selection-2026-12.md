@@ -12,7 +12,7 @@ The owner chose these four:
 |---|---|---|
 | [Mahmoud Zalt](https://zalt.me/) | Solo, Netherlands and Spain | AI agent builds, consulting and a fractional AI lead role, with a published price for every service: the clearest example of our biggest gap (no prices or engagement models). |
 | [AZdev](https://azdv.co/) | Small fintech practice, Toronto and Dublin | Payments, Banking-as-a-Service, PCI DSS and fractional CTO work, with named fintech clients and a stated $200/hour minimum. Covers the Paisy, BaaS and Seulah side. |
-| [tfpdev (Oleksii Kuropatkin)](https://tfpdev.com/) | Solo, Barcelona | Payments, crypto-to-card and AI builds sold as audit, then MVP or rescue, then fractional CTO, with prices and a 48-hour plan. Closest match to Paisy and to the advisor / delivery partner / co-founder ladder. |
+| [tfpdev (Oleksii Kuropatkin)](https://tfpdev.com/) | Solo, Barcelona | Payments, crypto-to-card and AI builds sold as audit, then MVP or rescue, then fractional CTO, with an audit price (from €3,300) and a 48-hour plan. Closest match to Paisy and to the advisor / delivery partner / co-founder ladder. |
 | [Kompella](https://kompella.io/industries/fractional-cto-uae) | Founder-led fractional CTO practice serving UAE startups | Fractional technical leadership for MENA founders with region-specific landing pages and pricing framed against a full-time CTO. Covers the Gulf market (Seulah) and how a practice presents the co-founder/fractional offer by region. |
 
 Rejected by the owner: Muhammad Ali Anjum and QuReady (round 1). Other round 2 options not chosen:
@@ -169,7 +169,7 @@ No independent engineer with a public stablecoin-specific consulting site turned
 
 | # | Name | Type | Base | Niche overlap | Price shown | Fit |
 |---|---|---|---|---|---|---|
-| R1 | [tfpdev (Oleksii Kuropatkin)](https://tfpdev.com/) | Solo (+ collaborators) | Barcelona | Payments, crypto-to-card, AI; MVP then fractional CTO | **Yes, audit from ~€5k; builds typically €30k+** | High |
+| R1 | [tfpdev (Oleksii Kuropatkin)](https://tfpdev.com/) | Solo (+ collaborators) | Barcelona | Payments, crypto-to-card, AI; MVP then fractional CTO | **Yes, audit from €3,300; no build price** | High |
 | R2 | [Moeid Saleem Khan](https://moeidsaleem.com/) | Solo | Dubai | Gulf fintech/banking, AI products shipped, fractional CTO | Partial (fractional rates, fixed-fee assessment) | High |
 | R3 | [Founding Developers](https://www.foundingdevelopers.com/) | 2-founder studio | Poznań, Poland | "Technical cofounder" for founders, MVPs, AI agents, a fintech launch | **Yes, MVPs €6k-18k; support from €1,600/month** | High |
 | R4 | [Akash Bansal](https://akashbansal.tech/) | Solo | Remote (India) | Founding engineer: MVP and AI product builds, fractional CTO | **Yes, MVP $15K+, AI $8K+, CTO $6K+/month** | Medium-High |
@@ -180,7 +180,7 @@ No independent engineer with a public stablecoin-specific consulting site turned
 
 - **Who:** Solution architect, 9 years, solo with vetted collaborators for bigger builds; Barcelona, covering EU and US East Coast hours.
 - **Niche overlap:** The closest match to the Paisy and BaaS proof: payments rebuilds and a **crypto-to-card platform** among his case studies, plus AI systems and compliance. His offer ladder (Audit, Build an MVP or finish a stuck one, then "Stay On" as monthly fractional CTO) mirrors the owner's advisor / delivery partner / co-founder roles. Clients include the UAE.
-- **On the site:** Promise is about stress-testing high-stakes areas: "I break things on purpose so they don't break on you." Start: free 30-minute call, written plan in 48 hours, then weekly releases. Proof: 30+ shipped projects in 6+ countries, case studies, 24 published articles. **Prices shown** (audit from about €5k for 5 days; builds typically €30k+). Shows scarcity ("1 slot" for Q4 2026 / Q1 2027).
+- **On the site:** Promise is about stress-testing high-stakes areas: "I break things on purpose so they don't break on you." Start: free 30-minute call, written plan in 48 hours, then weekly releases. Proof: 30+ shipped projects in 6+ countries, case studies, 24 published articles. **Prices shown:** audit from €3,300, fixed price, from 5 working days (`/review`); no build price is published. (First noted here as "about €5k" and "€30k+"; corrected in the full review.) Shows scarcity ("1 slot" for Q4 2026 / Q1 2027).
 - **Fit reasoning:** Same buyer (founders with payments or crypto products at risk) and the same "smallest thing that works, then stay on" shape, with clearer pricing and process than ours.
 
 ### R2. Moeid Saleem Khan: moeidsaleem.com (Fit: High)
