@@ -10,7 +10,7 @@ Competitors are chosen in [competitor-selection-2026-12.md](competitor-selection
 | 1. Competitor review | Done 8 December: [competitor-review-2026-12.md](competitor-review-2026-12.md) (Mahmoud Zalt, AZdev, tfpdev, Kompella) |
 | 2. Content audit | Done 8 December: findings C1-C28 below (3 High, 11 Medium, 14 Low) |
 | 3. Design audit | Done 8 December: performance findings P1-P3 and A1, design findings D1-D23 (2 High, 7 Medium, 14 Low) |
-| 4. Roadmap | Not started |
+| 4. Roadmap | Built 8 December: [roadmap-2026-12.md](roadmap-2026-12.md), with ClickUp tasks |
 
 Each finding gets a severity (High, Medium, Low), an effort (S, M, L) and who must act (code, CMS
 content, owner decision).
