@@ -74,7 +74,7 @@ const BlogPage = ({ posts, archiveSettings, siteSettings }) => {
         pathname="/blog/"
         siteSettings={siteSettings}
       />
-      <main className="writings-page">
+      <div className="writings-page">
         <section className="container page-intro writings-page-header">
           <h1 className="page-title">{pageTitle}</h1>
           <p className="page-description">
@@ -141,7 +141,7 @@ const BlogPage = ({ posts, archiveSettings, siteSettings }) => {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </Layout>
   )
 }

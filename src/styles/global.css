@@ -15,6 +15,9 @@ html[data-theme="sunset"] {
   --color-text-secondary: #6b6b6b;
 
   --color-border: #c9c3bd;
+  /* Form field outlines: 3:1 on cards and the page (non-text contrast). */
+  --color-field-border: #8c847d;
+  --color-danger: #b42318;
 
   --brand-primary: var(--color-primary);
 
@@ -54,6 +57,8 @@ html[data-theme="dark"] {
   --color-text-secondary: #d1c8c1;
 
   --color-border: #3d3733;
+  --color-field-border: #7a716a;
+  --color-danger: #ff8a7a;
 
   --brand-primary: var(--color-primary);
 
@@ -419,8 +424,7 @@ html[data-theme="dark"] {
   width: 100%;
   display: block;
   background: var(--bg-card);
-  border: 1px solid
-    color-mix(in srgb, var(--brand-secondary) 65%, var(--border-default));
+  border: 1px solid var(--color-field-border);
   border-radius: 8px;
   padding: 0.55rem 0.75rem;
   color: var(--text-main);
@@ -428,11 +432,16 @@ html[data-theme="dark"] {
   line-height: 1.5;
 }
 
+/* The same 3px ring as every other control, also on mouse focus so the field being typed
+   in is obvious. */
 .contact-form-input:focus {
-  outline: none;
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
+  border-color: var(--brand-text);
+}
+
+.contact-form-input[aria-invalid="true"] {
+  border-color: var(--color-danger);
 }
 
 .sr-only {
@@ -2051,6 +2060,20 @@ footer,
   gap: 1.2rem;
 }
 
+/* The aside follows the form in the DOM (Tab order on phones); on wider screens it moves to
+   the left column. */
+@media (min-width: 769px) {
+  .quote-layout > .quote-aside {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .quote-layout > .quote-form-section {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
 .quote-aside-card,
 .quote-form-section {
   border: 1px solid var(--border-default);
@@ -2189,6 +2212,13 @@ footer,
 
 .quote-field .contact-form-input {
   width: 100%;
+}
+
+.quote-field-error {
+  margin: 0.35rem 0 0;
+  color: var(--color-danger);
+  font-size: var(--fs-ui);
+  line-height: 1.4;
 }
 
 .quote-field-help {
@@ -2486,10 +2516,10 @@ footer,
 
 .quote-form-status-error {
   padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in srgb, #b42318 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 40%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, #b42318 7%, transparent);
-  color: #b42318;
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  color: var(--color-danger);
 }
 
 .quote-success {
@@ -2741,11 +2771,6 @@ footer,
 
   .quote-aside {
     position: static;
-    order: 2;
-  }
-
-  .quote-form-section {
-    order: 1;
   }
 
   .contact-wizard {
@@ -3084,6 +3109,33 @@ a.text-link-cta:focus {
   .theme-btn-primary,
   .theme-btn-outline {
     min-height: 44px;
+  }
+
+  /* Text links and pills keep their look, but an invisible layer grows each one to a 44px
+     tap target (audit D11). ::after is the underline, so the hit area uses ::before. */
+  :is(
+      a.text-link-cta,
+      .testimonial-expand,
+      .blog-tag-pill,
+      .nav-links .site-nav-link,
+      a.experience-company
+    ) {
+    position: relative;
+  }
+
+  :is(
+      a.text-link-cta,
+      .testimonial-expand,
+      .blog-tag-pill,
+      .nav-links .site-nav-link,
+      a.experience-company
+    )::before {
+    content: "";
+    position: absolute;
+    top: min(0px, calc(50% - 22px));
+    bottom: min(0px, calc(50% - 22px));
+    left: -4px;
+    right: -4px;
   }
 }
 
