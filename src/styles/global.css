@@ -3381,7 +3381,7 @@ a.text-link-cta {
 
 /* Quotes: serif at regular weight; the one place italics carry meaning. */
 .testimonial-card blockquote {
-  font-family: var(--font-heading);
+  font-family: var(--font-serif-italic, var(--font-serif)), var(--font-heading);
   font-weight: 400;
   font-style: italic;
   letter-spacing: 0;
