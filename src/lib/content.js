@@ -26,6 +26,7 @@ export const getAllProjects = async () => {
     outcome: project.projectOutcome || "",
     image: project.coverImageUrl || null,
     thumbnailImage: project.coverThumbnailUrl || project.coverImageUrl || null,
+    imageSrcSet: project.coverSrcSet || "",
     imageAlt: project.coverImageAlt || project.title || "",
     tags: (project.tags || []).filter(
       tag => String(tag).trim().toLowerCase() !== "case study"

@@ -36,7 +36,13 @@ const ProjectGallery = ({ images = [], title }) => {
             onClick={() => setActiveIndex(index)}
             aria-label={`Open ${image.alt || `${title} image ${index + 1}`} full size`}
           >
-            <img src={image.thumbnailUrl} alt={image.alt || `${title} image ${index + 1}`} loading={index < 2 ? "eager" : "lazy"} />
+            <img
+              src={image.thumbnailUrl}
+              srcSet={image.srcSet || undefined}
+              sizes={index === 0 ? "(max-width: 1200px) calc(100vw - 2rem), 1100px" : "(max-width: 768px) 50vw, 360px"}
+              alt={image.alt || `${title} image ${index + 1}`}
+              loading={index < 2 ? "eager" : "lazy"}
+            />
             {image.caption ? <span>{image.caption}</span> : null}
           </button>
         ))}

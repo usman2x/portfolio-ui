@@ -1876,10 +1876,17 @@ footer,
   cursor: zoom-in;
 }
 
+/* The featured image spans the row at its own aspect ratio. Cropping a wide screenshot into a
+   tall frame zoomed it until the text blurred (audit D1). */
 .project-gallery-item-featured {
-  grid-column: span 2;
-  grid-row: span 2;
-  min-height: 395px;
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+/* Other tiles keep one square frame, so a tall phone screenshot can't stretch its row. */
+.project-gallery-item:not(.project-gallery-item-featured) {
+  aspect-ratio: 1;
+  min-height: 0;
 }
 
 .project-gallery-item img {
@@ -1893,6 +1900,18 @@ footer,
 .project-gallery-item:hover img,
 .project-gallery-item:focus-visible img {
   transform: scale(1.02);
+}
+
+.project-gallery-item:not(.project-gallery-item-featured) img {
+  object-position: top center;
+}
+
+.project-gallery-item-featured img {
+  display: block;
+  height: auto;
+  max-height: 560px;
+  min-height: 0;
+  object-fit: contain;
 }
 
 .project-gallery-item > span {
@@ -2949,16 +2968,8 @@ footer,
     grid-template-columns: 1fr 1fr;
   }
 
-  .project-gallery-item,
   .project-gallery-item-featured {
-    grid-column: auto;
-    grid-row: auto;
-    min-height: 160px;
-  }
-
-  .project-gallery-item-featured {
-    grid-column: span 2;
-    min-height: 240px;
+    grid-column: 1 / -1;
   }
 }
 

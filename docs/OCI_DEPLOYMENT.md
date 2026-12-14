@@ -126,6 +126,14 @@ www.themuhammadusman.com {
 
 	encode zstd gzip
 	file_server
+
+	# Unknown URLs get the designed 404 page, still with status 404.
+	handle_errors 404 {
+		rewrite * /404/index.html
+		file_server {
+			status 404
+		}
+	}
 }
 
 cms.themuhammadusman.com {
@@ -297,6 +305,11 @@ sudo ss -ltnp | grep -E ':(80|443|3001|9010)'   # 3001 and 9010 on 127.0.0.1 onl
    **Invite a user**. Lost phone: another admin uses **Reset authenticator**, or on the VM in
    `/srv/portfolio/portfolio-cms` run `npm run reset:totp -- <email> --confirm`. Lost password:
    `/account/set-password` (two codes a day per account).
+9. Audit batch 1 release: add the `handle_errors 404` block to the `www.themuhammadusman.com` site
+   in `/etc/caddy/Caddyfile` (see [Caddy](#caddy), and [Changing the Caddyfile](#changing-the-caddyfile)
+   for backup and reload). Check that `curl -si https://www.themuhammadusman.com/does-not-exist/`
+   returns `404` with the designed page, and that rem-labs still answers. The contact form now emails
+   `LEADS_NOTIFY_EMAIL` (defaults to `EMAIL_FROM_ADDRESS`); send one real test request after deploy.
 
 The CMS uses its own hostname rather than a path such as `/admin` on the UI hostname: Payload Admin is a dynamic Next.js application and shares `/_next/*` with this UI, so path consolidation would need additional routing work.
 

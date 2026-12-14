@@ -13,6 +13,8 @@ const ProjectCard = ({ project, headingLevel = "h3" }) => {
       <div className="home-work-media">
         <ProjectVisual
           image={project.thumbnailImage || project.image}
+          srcSet={project.imageSrcSet}
+          sizes="(max-width: 700px) calc(100vw - 2rem), 360px"
           alt={project.imageAlt || `${project.title} preview`}
           title={project.title}
           className="home-work-image"

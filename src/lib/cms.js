@@ -291,6 +291,25 @@ const pickMediaSize = (media, sizeKey) => {
   }
 }
 
+// Every stored width of an image as a srcset, smallest first, so the browser picks the size
+// that fits the slot at the screen's pixel density instead of stretching the 480px thumbnail.
+const buildSrcSet = (media, baseUrl) => {
+  if (!media || typeof media !== "object") return ""
+  const candidates = [
+    media?.sizes?.thumbnail,
+    media?.sizes?.card,
+    media,
+  ]
+    .filter(source => source?.url && source?.width)
+    .map(source => [toAbsoluteUrl(baseUrl, source.url), source.width])
+  const seen = new Set()
+  return candidates
+    .sort((a, b) => a[1] - b[1])
+    .filter(([, width]) => !seen.has(width) && seen.add(width))
+    .map(([url, width]) => `${url} ${width}w`)
+    .join(", ")
+}
+
 const normalizeGalleryMedia = (media, baseUrl) => {
   if (!media || typeof media !== "object") return null
   const fullUrl = toAbsoluteUrl(baseUrl, media.url)
@@ -302,6 +321,7 @@ const normalizeGalleryMedia = (media, baseUrl) => {
       pickMediaUrl(media, baseUrl, "thumbnail") ||
       pickMediaUrl(media, baseUrl, "card") ||
       fullUrl,
+    srcSet: buildSrcSet(media, baseUrl),
     alt: media.alt || "",
     caption: media.caption || "",
     width: media.width || null,
@@ -778,6 +798,7 @@ export const getCmsContent = async () => {
         noindex: Boolean(post.noindex),
         coverImageUrl,
         coverThumbnailUrl,
+        coverSrcSet: buildSrcSet(post?.coverImage, publicCmsUrl),
         coverImageAlt: post?.coverImage?.alt || post.title || "",
         coverImageWidth: coverImageSize.width,
         coverImageHeight: coverImageSize.height,
