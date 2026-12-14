@@ -71,3 +71,6 @@ yarn-error.log
 .yarn-integrity
 .vercel
 .env*.local
+
+# Copied from the CMS at build time (src/lib/staticMedia.js)
+public/cms-media/

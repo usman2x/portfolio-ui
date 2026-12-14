@@ -23,11 +23,18 @@ const Header = ({ siteSettings }) => {
       if (!navigationRef.current?.contains(event.target)) setIsMenuOpen(false)
     }
 
+    // Tabbing past the last link closes the menu, so it doesn't stay open over the page.
+    const handleFocusIn = event => {
+      if (!navigationRef.current?.contains(event.target)) setIsMenuOpen(false)
+    }
+
     document.addEventListener("keydown", handleKeyDown)
     document.addEventListener("pointerdown", handlePointerDown)
+    document.addEventListener("focusin", handleFocusIn)
     return () => {
       document.removeEventListener("keydown", handleKeyDown)
       document.removeEventListener("pointerdown", handlePointerDown)
+      document.removeEventListener("focusin", handleFocusIn)
     }
   }, [isMenuOpen])
 
@@ -65,7 +72,8 @@ const Header = ({ siteSettings }) => {
                   ? siteSettings.logoUrl
                   : withBasePath(siteSettings.logoUrl)
               }
-              alt={siteSettings.logoAlt || siteSettings.name}
+              // The visible name follows, so the image is decorative (audit A1).
+              alt=""
               width="44"
               height="44"
               decoding="async"

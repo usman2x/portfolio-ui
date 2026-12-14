@@ -9,7 +9,7 @@ const getInitials = (title = "") =>
     .map(part => part[0]?.toUpperCase() || "")
     .join("")
 
-const ProjectVisual = ({ image, alt, title, className }) => {
+const ProjectVisual = ({ image, alt, title, className, srcSet, sizes }) => {
   const visualClassName = [className, "project-visual"]
     .filter(Boolean)
     .join(" ")
@@ -18,6 +18,8 @@ const ProjectVisual = ({ image, alt, title, className }) => {
     return (
       <img
         src={image}
+        srcSet={srcSet || undefined}
+        sizes={srcSet ? sizes : undefined}
         alt={alt}
         className={visualClassName}
         loading="lazy"

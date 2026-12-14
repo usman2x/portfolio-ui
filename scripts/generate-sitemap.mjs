@@ -67,6 +67,8 @@ const readPage = async file => {
     title: metaContent(html, "property", "og:title") || decodeEntities(html.match(/<title>([^<]*)<\/title>/i)?.[1] || ""),
     description: metaContent(html, "name", "description"),
     noindex: /noindex/i.test(metaContent(html, "name", "robots")),
+    // Articles and case studies carry their CMS updatedAt; other pages have no honest date.
+    lastmod: metaContent(html, "property", "article:modified_time").slice(0, 10),
     jsonLd,
   }
 }
@@ -84,12 +86,15 @@ const pages = (
   .filter(page => !page.url.endsWith("/thank-you/"))
   .sort((a, b) => a.url.localeCompare(b.url))
 
-const urls = pages.map(page => page.url)
-
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(url => `  <url><loc>${url.replaceAll("&", "&amp;")}</loc></url>`)
+${pages
+  .map(
+    page =>
+      `  <url><loc>${page.url.replaceAll("&", "&amp;")}</loc>${
+        page.lastmod ? `<lastmod>${page.lastmod}</lastmod>` : ""
+      }</url>`
+  )
   .join("\n")}
 </urlset>
 `
@@ -123,7 +128,8 @@ const contact = [
 
 const llms = [
   `# ${person.name || home?.title || siteUrl}\n`,
-  `> ${[person.jobTitle, person.description || home?.description].filter(Boolean).join(". ")}\n`,
+  // The description already says the role, so the job title only fills in when it is missing.
+  `> ${person.description || home?.description || person.jobTitle || ""}\n`,
   section(
     "Pages",
     pages

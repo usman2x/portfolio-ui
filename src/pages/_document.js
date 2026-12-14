@@ -10,6 +10,17 @@ const Document = () => (
         href={withBasePath("/favicon.svg")}
         type="image/svg+xml"
       />
+      {/* Browser UI colour: the page background of each theme. */}
+      <meta
+        name="theme-color"
+        content="#f7f3ee"
+        media="(prefers-color-scheme: light)"
+      />
+      <meta
+        name="theme-color"
+        content="#171514"
+        media="(prefers-color-scheme: dark)"
+      />
     </Head>
     <body>
       <script
