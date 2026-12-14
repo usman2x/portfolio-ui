@@ -37,7 +37,11 @@ const BlogPostPage = ({ post, siteSettings, newsletter, previousPost, nextPost }
     headline: title,
     description: description || `A detailed article on ${title}`,
     datePublished: date ? new Date(date).toISOString() : undefined,
+    dateModified: post.updatedAt
+      ? new Date(post.updatedAt).toISOString()
+      : undefined,
     author: personReference(siteSettings),
+    publisher: personReference(siteSettings),
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": canonicalUrl,
@@ -59,6 +63,7 @@ const BlogPostPage = ({ post, siteSettings, newsletter, previousPost, nextPost }
         type="article"
         canonicalUrl={post.canonicalUrl || null}
         noindex={post.noindex}
+        modifiedTime={post.updatedAt || ""}
         siteSettings={siteSettings}
       />
       <Head>

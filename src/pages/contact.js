@@ -27,11 +27,32 @@ const INTENT_COPY = {
 
 const RequiredMark = () => <span aria-hidden="true"> *</span>
 
+// Shown under its field and linked with aria-describedby, so it is read when focus moves there.
+const FieldError = ({ id, message }) =>
+  message ? (
+    <p id={`${id}-error`} className="quote-field-error">
+      {message}
+    </p>
+  ) : null
+
+// Fields are checked in this order, so focus goes to the first problem on screen.
+const FIELD_ORDER = [
+  "intent",
+  "work_type",
+  "timeline",
+  "budget",
+  "context",
+  "name",
+  "preferred_contact",
+  "phone",
+  "email",
+]
+
 const ContactPage = ({ quotePage, siteSettings }) => {
   const [values, setValues] = useState(INITIAL_VALUES)
   const [stepIndex, setStepIndex] = useState(0)
   const [submission, setSubmission] = useState({ state: "idle", message: "" })
-  const [validationMessage, setValidationMessage] = useState("")
+  const [errors, setErrors] = useState({})
   const panelRef = useRef(null)
   const trapRef = useRef(null)
   const cmsUrl = (
@@ -102,44 +123,75 @@ const ContactPage = ({ quotePage, siteSettings }) => {
             [name]: type === "checkbox" ? checked : value,
           }
     )
-    setValidationMessage("")
+    setErrors(current => {
+      if (name === "intent") return {}
+      if (!current[name]) return current
+      const { [name]: _cleared, ...rest } = current
+      return rest
+    })
   }
+
+  // Props that tie a field to its error message.
+  const errorProps = name =>
+    errors[name]
+      ? { "aria-invalid": "true", "aria-describedby": `${name}-error` }
+      : {}
 
   const focusPanel = () => window.setTimeout(() => panelRef.current?.focus(), 0)
 
+  // Every problem on the current step at once, keyed by field name.
   const validateStep = () => {
+    const found = {}
     if (currentStep.id === "intent" && !values.intent)
-      return "Choose what you would like to contact me about."
-    if (
-      currentStep.id === "details" &&
-      (!values.work_type || !values.timeline || !values.budget)
-    )
-      return "Complete the three engagement details to continue."
+      found.intent = "Choose what you would like to contact me about."
+    if (currentStep.id === "details") {
+      if (!values.work_type) found.work_type = "Choose an engagement type."
+      if (!values.timeline) found.timeline = "Choose a timeline."
+      if (!values.budget) found.budget = "Choose a budget range."
+    }
     if (currentStep.id === "message" && values.context.trim().length < 10)
-      return "Please add at least 10 characters so I have enough context."
+      found.context = "Please add at least 10 characters so I have enough context."
     if (currentStep.id === "contact" && needsReply) {
       if (!values.name.trim())
-        return "Add your name so I know how to address you."
+        found.name = "Add your name so I know how to address you."
+      if (!values.preferred_contact)
+        found.preferred_contact = "Choose how you would prefer me to respond."
       if (
         values.preferred_contact === "WhatsApp" &&
         !/^\+?[\d\s().-]{7,30}$/.test(values.phone)
       )
-        return "Enter a valid WhatsApp phone number, including the country code."
+        found.phone =
+          "Enter a valid WhatsApp phone number, including the country code."
       if (
         values.preferred_contact !== "WhatsApp" &&
         !/^\S+@\S+\.\S+$/.test(values.email)
       )
-        return "Enter a valid email address so I can reply."
-      if (!values.preferred_contact)
-        return "Choose how you would prefer me to respond."
+        found.email = "Enter a valid email address so I can reply."
     }
-    return ""
+    return found
+  }
+
+  // Focus the first invalid field and centre it, so the sticky action bar on phones can't
+  // cover it or its message.
+  const focusFirstError = found => {
+    const first = FIELD_ORDER.find(name => found[name])
+    if (!first) return
+    window.setTimeout(() => {
+      const field =
+        first === "intent"
+          ? document.querySelector('input[name="intent"]')
+          : document.getElementById(first)
+      if (!field) return
+      field.focus({ preventScroll: true })
+      field.scrollIntoView({ block: "center" })
+    }, 0)
   }
 
   const goNext = () => {
-    const message = validateStep()
-    if (message) {
-      setValidationMessage(message)
+    const found = validateStep()
+    setErrors(found)
+    if (Object.keys(found).length) {
+      focusFirstError(found)
       return
     }
     setStepIndex(index => Math.min(index + 1, steps.length - 1))
@@ -147,7 +199,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
   }
 
   const goBack = () => {
-    setValidationMessage("")
+    setErrors({})
     setStepIndex(index => Math.max(index - 1, 0))
     focusPanel()
   }
@@ -161,7 +213,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
     }
 
     setSubmission({ state: "submitting", message: quotePage.submittingLabel })
-    setValidationMessage("")
+    setErrors({})
 
     try {
       const response = await fetch(`${cmsUrl}/api/quote-requests/submit`, {
@@ -216,58 +268,6 @@ const ContactPage = ({ quotePage, siteSettings }) => {
         </section>
 
         <div className="quote-layout contact-wizard-layout">
-          <aside className="quote-aside" aria-label="Form progress">
-            <div className="quote-aside-card">
-              <p className="quote-aside-kicker">Your path</p>
-              <ol className="wizard-progress-list">
-                {steps.map((step, index) => (
-                  <li
-                    key={step.id}
-                    className={
-                      index === stepIndex
-                        ? "is-current"
-                        : index < stepIndex
-                        ? "is-complete"
-                        : ""
-                    }
-                    aria-current={index === stepIndex ? "step" : undefined}
-                  >
-                    <span>{index < stepIndex ? "✓" : index + 1}</span>
-                    <div>
-                      <strong>{step.label}</strong>
-                      <small>
-                        {index === stepIndex
-                          ? step.title
-                          : index < stepIndex
-                          ? "Complete"
-                          : "Up next"}
-                      </small>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="quote-response-note">{quotePage.responseNote}</p>
-            </div>
-            <div className="quote-alternatives">
-              <p className="quote-aside-kicker">
-                {quotePage.alternativesTitle}
-              </p>
-              <a
-                href={siteSettings.meetingLink}
-                className="text-link-cta link-underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {quotePage.callLabel}
-              </a>
-              <a
-                href={`mailto:${siteSettings.email}`}
-                className="text-link-cta link-underline"
-              >
-                {quotePage.emailLinkLabel}
-              </a>
-            </div>
-          </aside>
 
           <section
             className="quote-form-section contact-wizard"
@@ -306,11 +306,13 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                   data-1p-ignore="true"
                 />
               </div>
-              <form className="quote-form" onSubmit={submitContact}>
+              {/* noValidate: the wizard shows its own messages per field; `required` stays for
+                  assistive technology. */}
+              <form className="quote-form" onSubmit={submitContact} noValidate>
                 <div className="wizard-progress-mobile" aria-hidden="true">
                   <span
                     style={{
-                      width: `${((stepIndex + 1) / steps.length) * 100}%`,
+                      transform: `scaleX(${(stepIndex + 1) / steps.length})`,
                     }}
                   />
                 </div>
@@ -333,7 +335,10 @@ const ContactPage = ({ quotePage, siteSettings }) => {
 
                 <div className="wizard-panel" key={currentStep.id}>
                   {currentStep.id === "intent" && (
-                    <fieldset className="quote-fieldset">
+                    <fieldset
+                      className="quote-fieldset"
+                      aria-describedby={errors.intent ? "intent-error" : undefined}
+                    >
                       <legend className="sr-only">Choose your intent</legend>
                       <p className="wizard-guidance">
                         I’ll only ask questions that fit your choice.
@@ -354,6 +359,8 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                               value={option.value}
                               checked={values.intent === option.value}
                               onChange={updateValue}
+                              required
+                              aria-invalid={errors.intent ? "true" : undefined}
                             />
                             <span>
                               <strong>{option.label}</strong>
@@ -365,6 +372,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                           </label>
                         ))}
                       </div>
+                      <FieldError id="intent" message={errors.intent} />
                     </fieldset>
                   )}
 
@@ -408,6 +416,8 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                               className="contact-form-input"
                               value={values[name]}
                               onChange={updateValue}
+                              required
+                              {...errorProps(name)}
                             >
                               <option value="">
                                 {quotePage.selectPlaceholder}
@@ -418,6 +428,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                                 </option>
                               ))}
                             </select>
+                            <FieldError id={name} message={errors[name]} />
                           </div>
                         ))}
                       </div>
@@ -447,7 +458,10 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                               : "Share your feedback, question, or note here."
                           }
                           maxLength="5000"
+                          required
+                          {...errorProps("context")}
                         />
+                        <FieldError id="context" message={errors.context} />
                         <span className="quote-field-help">
                           {isCommercial
                             ? quotePage.contextHelp
@@ -500,7 +514,10 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                               onChange={updateValue}
                               placeholder={quotePage.namePlaceholder}
                               autoComplete="name"
+                              required
+                              {...errorProps("name")}
                             />
+                            <FieldError id="name" message={errors.name} />
                           </div>
                           <div className="quote-field">
                             <label
@@ -516,6 +533,8 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                               className="contact-form-input"
                               value={values.preferred_contact}
                               onChange={updateValue}
+                              required
+                              {...errorProps("preferred_contact")}
                             >
                               {quotePage.contactMethods.map(option => (
                                 <option key={option.value} value={option.value}>
@@ -523,6 +542,10 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                                 </option>
                               ))}
                             </select>
+                            <FieldError
+                              id="preferred_contact"
+                              message={errors.preferred_contact}
+                            />
                           </div>
                           {values.preferred_contact === "WhatsApp" ? (
                             <div className="quote-field">
@@ -542,7 +565,10 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                                 onChange={updateValue}
                                 placeholder="+92 300 1234567"
                                 autoComplete="tel"
+                                required
+                                {...errorProps("phone")}
                               />
+                              <FieldError id="phone" message={errors.phone} />
                             </div>
                           ) : (
                             <div className="quote-field">
@@ -562,7 +588,10 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                                 onChange={updateValue}
                                 placeholder={quotePage.emailPlaceholder}
                                 autoComplete="email"
+                                required
+                                {...errorProps("email")}
                               />
+                              <FieldError id="email" message={errors.email} />
                             </div>
                           )}
                           {isCommercial && (
@@ -645,14 +674,6 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                   )}
                 </div>
 
-                {validationMessage && (
-                  <p
-                    className="quote-form-status quote-form-status-error"
-                    role="alert"
-                  >
-                    {validationMessage}
-                  </p>
-                )}
                 {submission.state === "error" && (
                   <p
                     className="quote-form-status quote-form-status-error"
@@ -693,7 +714,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                       className="theme-btn-primary"
                       onClick={goNext}
                     >
-                      Continue <span aria-hidden="true">→</span>
+                      Continue <span className="btn-arrow" aria-hidden="true">→</span>
                     </button>
                   )}
                 </div>
@@ -701,6 +722,61 @@ const ContactPage = ({ quotePage, siteSettings }) => {
               </>
             )}
           </section>
+
+          {/* After the form in the DOM, so on phones (where it sits below the form) Tab reaches
+              the form first; the desktop grid puts it in the left column. */}
+          <aside className="quote-aside" aria-label="Form progress">
+            <div className="quote-aside-card">
+              <p className="quote-aside-kicker">Your path</p>
+              <ol className="wizard-progress-list">
+                {steps.map((step, index) => (
+                  <li
+                    key={step.id}
+                    className={
+                      index === stepIndex
+                        ? "is-current"
+                        : index < stepIndex
+                        ? "is-complete"
+                        : ""
+                    }
+                    aria-current={index === stepIndex ? "step" : undefined}
+                  >
+                    <span>{index < stepIndex ? "✓" : index + 1}</span>
+                    <div>
+                      <strong>{step.label}</strong>
+                      <small>
+                        {index === stepIndex
+                          ? step.title
+                          : index < stepIndex
+                          ? "Complete"
+                          : "Up next"}
+                      </small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="quote-response-note">{quotePage.responseNote}</p>
+            </div>
+            <div className="quote-alternatives">
+              <p className="quote-aside-kicker">
+                {quotePage.alternativesTitle}
+              </p>
+              <a
+                href={siteSettings.meetingLink}
+                className="text-link-cta link-underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {quotePage.callLabel}
+              </a>
+              <a
+                href={`mailto:${siteSettings.email}`}
+                className="text-link-cta link-underline"
+              >
+                {quotePage.emailLinkLabel}
+              </a>
+            </div>
+          </aside>
         </div>
       </section>
     </Layout>

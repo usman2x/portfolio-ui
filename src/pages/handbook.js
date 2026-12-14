@@ -6,6 +6,7 @@ import SpamTrap from "../components/SpamTrap"
 import { fetchHandbookPage, fetchNewsletterSettings, fetchSiteSettings } from "../lib/cms"
 import { postToCms } from "../utils/forms"
 import { trackEvent } from "../utils/analytics"
+import { toStaticMedia } from "../lib/staticMedia"
 
 const INITIAL_VALUES = {
   email: "",
@@ -301,7 +302,14 @@ export const getStaticProps = async () => {
     fetchNewsletterSettings(),
     fetchSiteSettings(),
   ])
-  return { props: { handbook, newsletterEnabled: Boolean(newsletter), siteSettings } }
+  const coverUrl = handbook ? await toStaticMedia(handbook.coverUrl) : null
+  return {
+    props: {
+      handbook: handbook && { ...handbook, coverUrl },
+      newsletterEnabled: Boolean(newsletter),
+      siteSettings,
+    },
+  }
 }
 
 export default HandbookPage
