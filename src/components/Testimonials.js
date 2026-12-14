@@ -1,12 +1,17 @@
 import React, { useState } from "react"
 import Link from "next/link"
 
-// Cut at the last word boundary before the limit, never mid-word.
-const truncateAtWord = (text, limit) => {
+// End the teaser at the last full sentence that fits, so a quote never stops mid-thought
+// (audit D18). Only when no sentence ends past 40% of the limit, cut at a word and add "…".
+const truncateQuote = (text, limit) => {
   if (text.length <= limit) return text
-  const cut = text.slice(0, limit)
+  const cut = text.slice(0, limit + 1)
+  const sentenceEnds = [...cut.matchAll(/[.!?]["”’)]?(?=\s)/g)]
+  const last = sentenceEnds[sentenceEnds.length - 1]
+  const sentenceEnd = last ? last.index + last[0].length : -1
+  if (sentenceEnd > limit * 0.4) return cut.slice(0, sentenceEnd).trim()
   const lastSpace = cut.lastIndexOf(" ")
-  return `${(lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.]+$/, "")}…`
+  return `${(lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut.slice(0, limit)).replace(/[\s,;:.]+$/, "")}…`
 }
 
 const Testimonials = ({ testimonials = [], content, archiveHref, showHeading = true, variant = "default", showRelationship = false, quoteLimit = 260 }) => {
@@ -43,7 +48,7 @@ const Testimonials = ({ testimonials = [], content, archiveHref, showHeading = t
           const canExpand = isLong && !isHome
           const displayedQuote = !isLong || isExpanded
             ? testimonial.quote
-            : truncateAtWord(testimonial.quote, quoteLimit)
+            : truncateQuote(testimonial.quote, quoteLimit)
           return (
           <figure key={testimonial.id} className="testimonial-card">
             <blockquote>“{displayedQuote}”</blockquote>

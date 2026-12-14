@@ -790,6 +790,7 @@ export const getCmsContent = async () => {
         description: post.seoDescription || excerpt,
         contentHtml,
         date: publishedDate,
+        updatedAt: post?.updatedAt || null,
         tags,
         readingTimeMinutes: estimateReadingTimeMinutes(post, contentHtml),
         seoTitle: post.seoTitle || post.title || "Untitled",

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react"
+import Head from "next/head"
 import Script from "next/script"
 import { IBM_Plex_Mono, Inter, Newsreader } from "next/font/google"
 import "../styles/global.css"
@@ -49,6 +50,10 @@ const App = ({ Component, pageProps }) => {
 
   return (
     <>
+      <Head>
+        {/* Replaces Next's default (width only). */}
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </Head>
       {gaTrackingId ? (
         <>
           <Script

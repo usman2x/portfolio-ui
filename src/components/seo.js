@@ -17,6 +17,7 @@ const SEO = ({
   type = "website",
   canonicalUrl = "",
   noindex = false,
+  modifiedTime = "",
   siteSettings,
 }) => {
   const metaDescription = description || siteSettings.defaultSeoDescription
@@ -39,6 +40,10 @@ const SEO = ({
       <meta property="og:description" content={metaDescription} />
       <meta property="og:type" content={type} />
       {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
+      {/* Also read by the sitemap script for <lastmod>. */}
+      {modifiedTime ? (
+        <meta property="article:modified_time" content={modifiedTime} />
+      ) : null}
       {resolvedImage ? <meta property="og:image" content={resolvedImage} /> : null}
       {resolvedImage ? <meta name="twitter:image" content={resolvedImage} /> : null}
       <meta

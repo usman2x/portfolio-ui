@@ -69,6 +69,7 @@ const ProjectPage = ({ project, previousProject, nextProject, projectTemplate, s
         image={project.ogImageUrl || project.image || ""}
         canonicalUrl={project.canonicalUrl || null}
         noindex={project.noindex}
+        modifiedTime={project.updatedAt || ""}
         siteSettings={siteSettings}
       />
       <section className="container interior-page project-template-shell">

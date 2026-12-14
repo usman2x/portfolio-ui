@@ -312,7 +312,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                 <div className="wizard-progress-mobile" aria-hidden="true">
                   <span
                     style={{
-                      width: `${((stepIndex + 1) / steps.length) * 100}%`,
+                      transform: `scaleX(${(stepIndex + 1) / steps.length})`,
                     }}
                   />
                 </div>
@@ -714,7 +714,7 @@ const ContactPage = ({ quotePage, siteSettings }) => {
                       className="theme-btn-primary"
                       onClick={goNext}
                     >
-                      Continue <span aria-hidden="true">→</span>
+                      Continue <span className="btn-arrow" aria-hidden="true">→</span>
                     </button>
                   )}
                 </div>
