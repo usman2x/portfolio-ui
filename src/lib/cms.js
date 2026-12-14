@@ -298,6 +298,7 @@ const buildSrcSet = (media, baseUrl) => {
   const candidates = [
     media?.sizes?.thumbnail,
     media?.sizes?.card,
+    media?.sizes?.large,
     media,
   ]
     .filter(source => source?.url && source?.width)
