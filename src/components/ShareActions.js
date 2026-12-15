@@ -66,7 +66,7 @@ const ShareActions = ({ title, pathname }) => {
         X
       </a>
       <button type="button" className="theme-btn-outline theme-btn-sm" onClick={handleCopy}>
-        Copy Link
+        Copy link
       </button>
     </div>
   );
