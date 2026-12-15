@@ -86,6 +86,13 @@ const ProjectPage = ({ project, previousProject, nextProject, projectTemplate, s
           </div>
 
           <aside className="project-case-study-meta">
+            {project.role ? (
+              <div className="project-case-study-meta-card">
+                <p className="project-case-study-meta-title">Role</p>
+                <p className="project-case-study-meta-copy">{project.role}</p>
+              </div>
+            ) : null}
+
             <div className="project-case-study-meta-card">
               <p className="project-case-study-meta-title">{projectTemplate.stackLabel}</p>
               <div className="preview-tag-list project-detail-tag-list">
