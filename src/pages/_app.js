@@ -11,12 +11,23 @@ import {
 } from "../utils/theme"
 
 // Self-hosted at build time by next/font; exposed as CSS variables for the type roles in global.css.
+// Only the faces the first screen uses are preloaded (Inter, upright Newsreader). Preloading all
+// five files made the largest text wait behind ~300 KiB of fonts on phones (audit P1).
 const serif = Newsreader({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: ["normal"],
   axes: ["opsz"],
   variable: "--font-serif",
   display: "swap",
+})
+// Italic serif is only used by testimonial quotes, far below the fold.
+const serifItalic = Newsreader({
+  subsets: ["latin"],
+  style: ["italic"],
+  axes: ["opsz"],
+  variable: "--font-serif-italic",
+  display: "swap",
+  preload: false,
 })
 const sans = Inter({
   subsets: ["latin"],
@@ -28,6 +39,7 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-mono-face",
   display: "swap",
+  preload: false,
 })
 
 const App = ({ Component, pageProps }) => {
@@ -58,9 +70,11 @@ const App = ({ Component, pageProps }) => {
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${gaTrackingId}`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
-          <Script id="google-analytics" strategy="afterInteractive">
+          {/* lazyOnload: analytics waits until the page is idle, so its ~180 KiB never competes
+              with first render (audit P2). Events queue in dataLayer until it arrives. */}
+          <Script id="google-analytics" strategy="lazyOnload">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
@@ -73,7 +87,9 @@ const App = ({ Component, pageProps }) => {
           </Script>
         </>
       ) : null}
-      <div className={`font-root ${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <div
+        className={`font-root ${serif.variable} ${serifItalic.variable} ${sans.variable} ${mono.variable}`}
+      >
         <Component {...pageProps} />
       </div>
     </>

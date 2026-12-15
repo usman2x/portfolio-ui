@@ -43,7 +43,10 @@ const ProjectGallery = ({ images = [], title }) => {
                 srcSet={image.srcSet || undefined}
                 sizes={index === 0 ? "(max-width: 1200px) calc(100vw - 2rem), 1100px" : "(max-width: 768px) 50vw, 360px"}
                 alt={image.alt || `${title} image ${index + 1}`}
-                loading={index < 2 ? "eager" : "lazy"}
+                // Reserves the image's shape before it loads, so the gallery doesn't shift.
+                width={image.width || undefined}
+                height={image.height || undefined}
+                loading={index === 0 ? "eager" : "lazy"}
               />
             </span>
             {image.caption ? <span className="project-gallery-caption">{image.caption}</span> : null}
