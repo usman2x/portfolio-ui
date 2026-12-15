@@ -11,8 +11,9 @@ import {
 } from "../utils/theme"
 
 // Self-hosted at build time by next/font; exposed as CSS variables for the type roles in global.css.
-// Only the faces the first screen uses are preloaded (Inter, upright Newsreader). Preloading all
-// five files made the largest text wait behind ~300 KiB of fonts on phones (audit P1).
+// Only the faces the first screen uses are preloaded (Inter, upright Newsreader, and the small
+// mono used for dates and labels). Preloading the italic too made the largest text wait behind
+// ~300 KiB of fonts on phones (audit P1).
 const serif = Newsreader({
   subsets: ["latin"],
   style: ["normal"],
@@ -39,7 +40,6 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-mono-face",
   display: "swap",
-  preload: false,
 })
 
 const App = ({ Component, pageProps }) => {

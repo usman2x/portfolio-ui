@@ -349,6 +349,16 @@ html[data-theme="dark"] {
   padding: 0 1.25rem;
 }
 
+/* Sections below the first screen render only when they come near the viewport, so their
+   fonts (the italic quote) and images are not fetched before the first paint (audit P1). The
+   auto height keeps the scrollbar stable once a section has rendered. */
+.home-page > :nth-child(n + 3),
+.about-experience,
+.about-testimonial-band {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
 .home-page {
   display: grid;
   gap: 1rem;
